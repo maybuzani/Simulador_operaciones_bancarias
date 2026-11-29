@@ -25,6 +25,44 @@ public class Banco {
         System.out.println("Operacion registrada correctamente.");
         System.out.println("Estado: pendiente de procesamiento.");
     }
+    public void procesarSiguiente() {
+        // poll() saca la operacion mas antigua de la cola
+        Operacion op = pendientes.poll();
+        if (op == null) {
+            System.out.println("No hay operaciones pendientes.");
+            return;
+        }
+        if (op.getTipo().equals("retiro") && op.getMonto() > saldo) {
+            op.setEstado("rechazada");
+            System.out.println("Fondos insuficientes.");
+        } else {
+            if (op.getTipo().equals("deposito")) {
+                saldo += op.getMonto();
+            } else {
+                saldo -= op.getMonto();
+            }
+            op.setEstado("procesada");
+            procesadas.push(op); // solo las exitosas se pueden deshacer
+        }
+        System.out.println(op);
+        mostrarSaldo();
+    }
+    public void deshacerUltima() {
+        // poll() saca de la cima la ultima operacion procesada
+        Operacion op = procesadas.poll();
+        if (op == null) {
+            System.out.println("No hay operaciones para deshacer.");
+            return;
+        }
+        if (op.getTipo().equals("deposito")) {
+            saldo -= op.getMonto();
+        } else {
+            saldo += op.getMonto();
+        }
+        op.setEstado("deshecha");
+        System.out.println(op);
+        mostrarSaldo();
+    }
 
     public void mostrarPendientes() {
         if (pendientes.isEmpty()) {
